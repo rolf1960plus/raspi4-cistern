@@ -1,0 +1,11 @@
+[Dimensions]
+  hight_cm=210
+  diameter_cm=190
+[Measure]
+  numberofvalues_nb=40
+  measurefrequ_sec=1
+  triggeron_microsec=20
+[FillingLevel] 
+  cisternempty_lit=1000
+  cisternwarning_lit=1500
+  cisternfull_lit=4500
