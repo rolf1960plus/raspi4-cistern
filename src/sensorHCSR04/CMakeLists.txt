@@ -3,9 +3,9 @@ set(LIBRARY_SOURCES
 set(LIBRARY_HEADERS
     "libHCSR04.h")
 
-add_library(${LIBRARY_HCSR04} STATIC
+add_library(${LIBRARY_TM137} STATIC
     ${LIBRARY_SOURCES}
     ${LIBRARY_HEADERS})
-target_include_directories(${LIBRARY_HCSR04} PUBLIC
+target_include_directories(${LIBRARY_TM137} PUBLIC
     "./"
     "${CMAKE_BINARY_DIR}/configured_files/include")

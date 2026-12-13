@@ -1,68 +1,68 @@
-#include <wiringPi.h>
 #include <iostream>
 #include <string>
-#include <thread>
-#include <atomic>
-#include <exception>
-#include <stdexcept>
+#include <wiringPi.h>
 #include "libHCSR04.h"
 using namespace std;
 
-HCSR04::HCSR04() {
-  m_iTrigger = GPIO_TRIGGER;
-  m_iEcho = GPIO_ECHO;
-  pinMode(m_iTrigger, OUTPUT);
-  pinMode(m_iEcho, INPUT);
-  digitalWrite(m_iTrigger, LOW);
-  m_iTimeOut = 1000000;
-  delay(500);
+HCSR04::HCSR04(){}
 
-  // Starten des parallelen Threads
-  MeasureThread = std::thread(&HCSR04::DistanceMeasurement, this);
-}
+void HCSR04::test(void) {
+  int iHighCount = 0;
+  int iLowCount = 0;
 
-HCSR04::~HCSR04(){}
+  for (int i = 0; i < 100; i ++) {
 
-void HCSR04::recordPulseLength() {
-  m_lStartTimeUsec = micros();
-  while ( digitalRead(m_iEcho) == HIGH );
-  m_lEndTimeUsec = micros();
-}
+    delay(10);
 
-void HCSR04::DistanceMeasurement() {
+    digitalWrite(trigger, HIGH);
+    delayMicroseconds(10);
+    digitalWrite(trigger, LOW);
 
-  try {
-    while (running) {
-      //               ____________
-      // trigger _____|            |____________________
-      //                  t/µs
+    int iHighCount = 0;
+    int iLowCount = 0;
 
-      digitalWrite(m_iTrigger, HIGH);
-      //delayMicroseconds(10);          // Originalwert
-      delayMicroseconds(20);            // Beitrag https://wolles-elektronikkiste.de/hc-sr04-und-jsn-sr04t-2-0-abstandssensoren
-      digitalWrite(m_iTrigger, LOW);
+    for (int y = 0; y < 1000; y++) {
+      if (digitalRead(echo) == HIGH)
+        iHighCount++;
+      if (digitalRead(echo) == LOW)
+        iLowCount++;
 
-      now=micros();
-
-      while (digitalRead(m_iEcho) == LOW && micros()-now<m_iTimeOut);
-      //m_lStartTimeUsec = micros();
-      //while ( digitalRead(m_iEcho) == HIGH );
-      //m_lEndTimeUsec = micros();
-      recordPulseLength();
-
-      m_lTravelTimeUsec = m_lEndTimeUsec - m_lStartTimeUsec;
-      m_idDistanceMeters = 100*((m_lTravelTimeUsec/1000000.0)*340.29)/2;
-
-      cout << "Distance is " << m_idDistanceMeters << " cm." << endl;
-
-      std::this_thread::sleep_for(std::chrono::seconds(1)); // 1 Sekunde warten
+      cout << "echo: " << y << " / " << iHighCount << " / " << iLowCount << endl;
     }
-  } catch (const std::exception& e) {
-    std::cerr << "Exception im Thread: " << e.what() << std::endl;
-    running = false;
   }
 }
 
-double HCSR04::GetDistanceInm(void) {
-  return(m_idDistanceMeters);
+
+
+void HCSR04::init(int trigger, int echo) {
+    this->trigger=trigger;
+    this->echo=echo;
+    pinMode(trigger, OUTPUT);
+    pinMode(echo, INPUT);
+    digitalWrite(trigger, LOW);
+    delay(500);
+}
+
+double HCSR04::distance(int timeout) {
+    delay(10);
+
+    digitalWrite(trigger, HIGH);
+    delayMicroseconds(10);
+    digitalWrite(trigger, LOW);
+
+    now=micros();
+
+    while (digitalRead(echo) == LOW && micros()-now<timeout);
+        recordPulseLength();
+
+    travelTimeUsec = endTimeUsec - startTimeUsec;
+    distanceMeters = 100*((travelTimeUsec/1000000.0)*340.29)/2;
+
+    return distanceMeters;
+}
+
+void HCSR04::recordPulseLength() {
+    startTimeUsec = micros();
+    while ( digitalRead(echo) == HIGH );
+    endTimeUsec = micros();
 }
