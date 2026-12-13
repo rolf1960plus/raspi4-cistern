@@ -1,5 +1,2 @@
-add_subdirectory(displayTM1637)
-add_subdirectory(sensorHCSR04)
-add_subdirectory(ledTrafficLight)
-add_subdirectory(serialInterface)
-add_subdirectory(OLED_SSD306)
+add_subdirectory(Display_OLEDSSD306)
+add_subdirectory(tools)

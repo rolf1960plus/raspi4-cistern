@@ -119,64 +119,52 @@ class OledPaint {
     OledPaint();
     ~OledPaint();
 
-    void Paint_NewImage(uint8_t *image, uint16_t Width, uint16_t Height, uint16_t Rotate, uint16_t Color);
-    void Paint_SelectImage(uint8_t *image);
-    void Paint_SetRotate(uint16_t Rotate);
-    void Paint_SetMirroring(uint8_t mirror);
-    void Paint_SetPixel(uint16_t Xpoint, uint16_t Ypoint, uint16_t Color);
-    void Paint_SetScale(uint8_t scale);
+    void NewImage(uint8_t *image, uint16_t Width, uint16_t Height, uint16_t Rotate, uint16_t Color);
+    void SelectImage(uint8_t *image);
+    void SetRotate(uint16_t Rotate);
+    void SetMirroring(uint8_t mirror);
+    void SetPixel(uint16_t Xpoint, uint16_t Ypoint, uint16_t Color);
+    void SetScale(uint8_t scale);
 
-    void Paint_XL(void);
-    void Paint_Clear(uint16_t Color);
-    void Paint_ClearWindows(uint16_t Xstart, uint16_t Ystart, uint16_t Xend, uint16_t Yend, uint16_t Color);
+    void Clear(uint16_t Color);
+    void ClearWindows(uint16_t Xstart, uint16_t Ystart, uint16_t Xend, uint16_t Yend, uint16_t Color);
 
     //Drawing
-    void Paint_DrawPoint(uint16_t Xpoint, uint16_t Ypoint, uint16_t Color, DOT_PIXEL Dot_Pixel, DOT_STYLE Dot_FillWay);
-    void Paint_DrawLine(uint16_t Xstart, uint16_t Ystart, uint16_t Xend, uint16_t Yend, uint16_t Color, DOT_PIXEL Line_width, LINE_STYLE Line_Style);
-    void Paint_DrawRectangle(uint16_t Xstart, uint16_t Ystart, uint16_t Xend, uint16_t Yend, uint16_t Color, DOT_PIXEL Line_width, DRAW_FILL Draw_Fill);
-    void Paint_DrawCircle(uint16_t X_Center, uint16_t Y_Center, uint16_t Radius, uint16_t Color, DOT_PIXEL Line_width, DRAW_FILL Draw_Fill);
+    void DrawLine(uint16_t Xstart, uint16_t Ystart, uint16_t Xend, uint16_t Yend, uint16_t Color, DOT_PIXEL Line_width, LINE_STYLE Line_Style);
+    void DrawPoint(uint16_t Xpoint, uint16_t Ypoint, uint16_t Color, DOT_PIXEL Dot_Pixel, DOT_STYLE Dot_FillWay);
+    void DrawRectangle(uint16_t Xstart, uint16_t Ystart, uint16_t Xend, uint16_t Yend, uint16_t Color, DOT_PIXEL Line_width, DRAW_FILL Draw_Fill);
+    void DrawCircle(uint16_t X_Center, uint16_t Y_Center, uint16_t Radius, uint16_t Color, DOT_PIXEL Line_width, DRAW_FILL Draw_Fill);
 
     //Display string
-    void Paint_DrawChar(uint16_t Xstart, uint16_t Ystart, const char Acsii_Char, sFONT* Font, uint16_t Color_Foreground, uint16_t Color_Background);
-    void Paint_DrawString(uint16_t Xstart, uint16_t Ystart, const char * pString, sFONT* Font, uint16_t Color_Foreground, uint16_t Color_Background);
-    void Paint_DrawNum(uint16_t Xpoint, uint16_t Ypoint, double Nummber, sFONT* Font, uint16_t Digit,uint16_t Color_Foreground, uint16_t Color_Background);
+    void DrawChar(uint16_t Xstart, uint16_t Ystart, const char Acsii_Char, sFONT* Font, uint16_t Color_Foreground, uint16_t Color_Background);
+    void DrawString(uint16_t Xstart, uint16_t Ystart, const char * pString, sFONT* Font, uint16_t Color_Foreground, uint16_t Color_Background);
+    void DrawNum(uint16_t Xpoint, uint16_t Ypoint, double Nummber, sFONT* Font, uint16_t Digit,uint16_t Color_Foreground, uint16_t Color_Background);
     //void Paint_DrawTime(uint16_t Xstart, uint16_t Ystart, PAINT_TIME *pTime, sFONT* Font, uint16_t Color_Foreground, uint16_t Color_Background);
 
     //pic
-    void Paint_DrawBitMap(const unsigned char* image_buffer);
-    void Paint_DrawBitMap_Block(const unsigned char* image_buffer, uint8_t Region);
+    void DrawBitMap(const unsigned char* image_buffer);
+    void DrawBitMap_Block(const unsigned char* image_buffer, uint8_t Region);
 
-    uint8_t OLED_ModuleInit(void);
-    void  OLED_ModuleExit(void);
-    void  OLED_GpioModeInput(uint16_t Pin);
-    void  OLED_GpioModeOutput(uint16_t Pin);
-    void  OLED_Delay_ms(uint32_t xms);
-    void  OLED_WriteByte(uint8_t Value);
-    void  OLED_WritenByte(uint8_t *pData, uint32_t Len);
+    uint8_t ModuleInit(void);
+    void  ModuleExit(void);
+    void  GpioModeInput(uint16_t Pin);
+    void  GpioModeOutput(uint16_t Pin);
+    void  Delay_ms(uint32_t xms);
+    void  WriteByte(uint8_t Value);
+    void  WritenByte(uint8_t *pData, uint32_t Len);
 
-    void OLED_Init(void);
-    void OLED_Clear(void);
-    void OLED_Display(uint8_t *Image);
-    void OLED_Write(int iDistance, int iVolume);
-    void OLED_WriteGreen(int iDistance, int iVolume);
+    void Init(void);
+    void Clear(void);
+    void Display(uint8_t *Image);
+    void SetWindow(uint8_t Xstart, uint8_t Ystart, uint8_t Xend, uint8_t Yend);
 
   protected:
-    //static void OLED_Reset(void);
-    //static void OLED_WriteReg(uint8_t Reg);
-    //static void OLED_WriteData(uint8_t Data);
-    //static void OLED_InitReg(void);
-    //static void OLED_SetWindow(uint8_t Xstart, uint8_t Ystart, uint8_t Xend, uint8_t Yend);
-    void OLED_Reset(void);
-    void OLED_WriteReg(uint8_t Reg);
-    void OLED_WriteData(uint8_t Data);
-    void OLED_InitReg(void);
-    void OLED_SetWindow(uint8_t Xstart, uint8_t Ystart, uint8_t Xend, uint8_t Yend);
 
   private:
-    uint8_t *BlackImage;
-    uint8_t *GreenImage;
-    uint8_t iToggle;
-    uint8_t iCenter;
+    void Reset(void);
+    void WriteReg(uint8_t Reg);
+    void WriteData(uint8_t Data);
+    void InitReg(void);
 
 };
 
