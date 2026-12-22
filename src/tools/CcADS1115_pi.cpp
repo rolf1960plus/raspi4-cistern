@@ -135,6 +135,11 @@ void ADS1115pi::PressureMeasurement() {
       if (adcValue < 0) adcValue = 0;
       val = adcValue;
 
+      std::cout
+          << "readBuf[0]: " << readBuf[0]
+          << "readBuf[1]: " << readBuf[1]
+          << std::endl;
+
       ///2026-12-21-gr:
       // aus dem Digit Wert die spannung berechnen.
       // Warum habe ich 4,096 V gewählt?
@@ -155,7 +160,7 @@ void ADS1115pi::PressureMeasurement() {
           << " mA | Hoehe: " << fHeight
           << " cm"
           << std::endl;
-          
+
       // Für die Volumenberechnung ist der Radius erforderlich (r^2);
       float fRradius = DURCHMESSER_CM / 2.0f;
       // Berechnung des Fülstands
