@@ -21,7 +21,7 @@
 
 #include "../config.h"
 
-constexpr float ADC_FS = 4.096f;
+constexpr float ADC_FS = 6.144f;
 constexpr float SHUNT = 150.0f;
 constexpr float SENSOR_MAX_CM = 500.0f;
 constexpr float ZISTERNE_MAX_CM = 150.0f;
@@ -49,7 +49,7 @@ ADS1115pi::ADS1115pi() {
   // AIN0 and GND, 4.096v, 128s/s
   // Refer to page 19 area of spec sheet
   writeBuf[0] = 1; // config register is 1
-  writeBuf[1] = 0b11000010; // 0xC2 single shot off
+  writeBuf[1] = 0xC4; // 0xC2 single shot off
   // bit 15 flag bit for single shot not used here
   // Bits 14-12 input selection:
   // 100 ANC0; 101 ANC1; 110 ANC2; 111 ANC3
@@ -58,7 +58,7 @@ ADS1115pi::ADS1115pi() {
   // 0 : Continuous conversion mode
   // 1 : Power-down single-shot mode (default)
 
-  writeBuf[2] = 0b10000101; // bits 7-0  0x85
+  writeBuf[2] = 0x83; // bits 7-0  0x85
   // Bits 7-5 data rate default to 100 for 128SPS
   // Bits 4-0  comparator functions see spec sheet.
 
