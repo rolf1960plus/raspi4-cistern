@@ -17,6 +17,7 @@
 #include <sys/ioctl.h>
 #include <linux/i2c-dev.h> // I2C bus definitions
 #include <cmath>
+#include <iomanip>
 
 #include "../config.h"
 
@@ -136,8 +137,11 @@ void ADS1115pi::PressureMeasurement() {
       val = adcValue;
 
       std::cout
-          << "readBuf[0]: " << readBuf[0]
-          << "readBuf[1]: " << readBuf[1]
+          << "readBuf[0]: 0x" << std::hex << std::uppercase << std::setw(2) << std::setfill('0')
+          << static_cast<unsigned int>(static_cast<uint8_t>(readBuf[0]))
+          << " readBuf[1]: 0x" << std::setw(2)
+          << static_cast<unsigned int>(static_cast<uint8_t>(readBuf[1]))
+          << std::dec << std::nouppercase << std::setfill(' ')
           << std::endl;
 
       ///2026-12-21-gr:
