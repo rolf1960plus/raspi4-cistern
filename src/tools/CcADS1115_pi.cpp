@@ -16,8 +16,15 @@
 #include <inttypes.h>      // uint8_t, etc
 #include <sys/ioctl.h>
 #include <linux/i2c-dev.h> // I2C bus definitions
+#include <cmath>
 
 #include "../config.h"
+
+constexpr float ADC_FS = 4.096f;
+constexpr float SHUNT = 150.0f;
+constexpr float SENSOR_MAX_CM = 500.0f;
+constexpr float ZISTERNE_MAX_CM = 150.0f;
+constexpr float DURCHMESSER_CM = 200.0f;
 
 ///Konstruktor
 // Standard I2C-Device am Raspberry PI4 öffnen
@@ -104,43 +111,63 @@ void ADS1115pi::PressureMeasurement() {
   try {
     while (m_bRunning) {
 
+      if (write(fd, &reg, 1) != 1) {
+        perror("ADS1115 Registerauswahl");
+        continue;
+      }
       // read conversion register
       if (read(fd, readBuf, 2) != 2) {
         perror("Read conversion");
         exit(-1);
       }
 
+/*
       // could also multiply by 256 then add readBuf[1]
       val = readBuf[0] << 8 | readBuf[1];
 
       // with +- LSB sometimes generates very low neg number.
+      // val ist der Digitwert des AD-Wandlers
       if (val < 0)   val = 0;
-      myfloat = val * VPS; // convert to voltage
-/*
-      std::cout << "Conversion: HEX 0x" << std::hex
-                << std::setw(2) << std::setfill('0') << val
-                << std::dec << " DEC " << val << " "
-                << std::fixed << std::setprecision(3) << myfloat << " volts." << std::endl;
 */
-      // Wasserhöhe in cm
-      /*
-      if(myfloat > 1.3)
-        myfloat -= 1.3;
-      else
-        myfloat = 0;
-      */
-      // Messbereich 1,3V (0L) 1,95V (4400L)
-      m_iCisternFillLevelInLit = myfloat * 4400.0;   // 1V --> 4400 Liter
-      saveVolumeInLit(m_iCisternFillLevelInLit);
-      // Messbereich 1,3V (0L) 1,95V (4400L)
+      // COPILOT
+      uint16_t raw = (static_cast<uint16_t>(static_cast<uint8_t>(readBuf[0])) << 8) | static_cast<uint8_t>(readBuf[1]);
+      int16_t adcValue = static_cast<int16_t>(raw);
+      if (adcValue < 0) adcValue = 0;
+      val = adcValue;
 
-      /*
-      m_iCisternWaterLevelInCm = (myfloat * 200) - 114;  // eigentlich 106 ..
-      std::cout << "Wasserhoehe: " << m_iCisternWaterLevelInCm << "cm" << std::endl;
-      // Füllstand in Liter
-      m_iCisternFillLevelInLit = (m_iCisternWaterLevelInCm * 3.14 * (100 * 100)) /1000;
-      std::cout << "Inhalt: " << m_iCisternFillLevelInLit << " Liter" << std::endl;
-      */
+      ///2026-12-21-gr:
+      // aus dem Digit Wert die spannung berechnen.
+      // Warum habe ich 4,096 V gewählt?
+      // Drucksensor: 4–20 mA / Messwiderstand: 150 Ω / Spannung am ADC: 0,6–3,0 V
+      // Damit ist der Messbereich von ±4,096 V gut geeignet.
+      float fUinVolt = (float)val * ADC_FS / 32768.0f;
+
+      // Höhe/cm
+      float fCcurrent = fUinVolt / SHUNT;                  // URI
+      float fHeight = (fCcurrent - 0.004f) / 0.016f * SENSOR_MAX_CM;
+      fHeight = fmaxf(0.0f, fminf(fHeight, ZISTERNE_MAX_CM));
+
+      //std::cout << "Height: " << fHeight << "\n";
+      std::cout
+          << "ADC Rohwert: " << val
+          << " | Spannung: " << fUinVolt
+          << " V | Strom: " << fCcurrent * 1000.0f
+          << " mA | Hoehe: " << fHeight
+          << " cm"
+          << std::endl;
+          
+      // Für die Volumenberechnung ist der Radius erforderlich (r^2);
+      float fRradius = DURCHMESSER_CM / 2.0f;
+      // Berechnung des Fülstands
+      m_iCisternFillLevelInLit = 3.14159265f * fRradius * fRradius * fHeight / 1000.0f;
+      // Volumen in Map speichern 
+      //saveVolumeInLit(m_iCisternFillLevelInLit);
+
+      if (m_oiPressureDist.size() == 10) {
+        m_oiPressureDist.pop_front(); // Entferne den ältesten Wert
+      }
+      m_oiPressureDist.push_back(m_iCisternFillLevelInLit); // Füge den neuen Wert hinzu
+
       std::this_thread::sleep_for(std::chrono::seconds(m_iMeasureFrequency)); // x Sekunde warten
     }
   } catch (const std::exception& e) {
@@ -152,6 +179,8 @@ void ADS1115pi::PressureMeasurement() {
 /// @brief Map -Beechnung des gleitenden Mittelwertes- befüllen
 /// @param dDistance
 void ADS1115pi::saveVolumeInLit(uint16_t iLiter) {
+  std::unique_lock<std::mutex> lock(m_mtx);
+
   if (m_oiPressureDist.size() == 10) {
     m_oiPressureDist.pop_front(); // Entferne den ältesten Wert
   }
@@ -163,7 +192,8 @@ uint16_t ADS1115pi::GetContentInLit(void) {
 
   uint16_t iSumm = std::accumulate(m_oiPressureDist.begin(), m_oiPressureDist.end(), 0.0);
   if(iSumm > 0 & m_oiPressureDist.size() > 0)
-    return (iSumm / m_oiPressureDist.size());
+    //return (iSumm / m_oiPressureDist.size());
+    return(m_iCisternFillLevelInLit);
   else
     return (1);
 

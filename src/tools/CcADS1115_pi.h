@@ -44,7 +44,9 @@ private:
   uint16_t m_iCisternWaterLevelInCm;   // Wasserhöhe in cm
   uint16_t m_iCisternFillLevelInLit;   // Füllstand in Liter
 
-  int fd;
+  uint8_t fd;
+  uint8_t reg = 0x00;
+
   // Note PCF8591 defaults to 0x48!
   int asd_address = 0x48;
   int16_t val;
