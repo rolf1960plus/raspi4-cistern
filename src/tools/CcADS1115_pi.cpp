@@ -18,6 +18,7 @@
 #include <linux/i2c-dev.h> // I2C bus definitions
 #include <cmath>
 #include <iomanip>
+#include <algorithm>
 
 #include "../config.h"
 
@@ -26,6 +27,12 @@ constexpr float SHUNT = 150.0f;
 constexpr float SENSOR_MAX_CM = 500.0f;
 constexpr float ZISTERNE_MAX_CM = 150.0f;
 constexpr float DURCHMESSER_CM = 200.0f;
+
+// Kalibrierung anhand zweier Messpunkte
+constexpr float ADC_POINT_1 = 7040.0f;
+constexpr float HEIGHT_POINT_1 = 20.0f;
+constexpr float ADC_POINT_2 = 8317.0f;
+constexpr float HEIGHT_POINT_2 = 130.0f;
 
 ///Konstruktor
 // Standard I2C-Device am Raspberry PI4 öffnen
@@ -136,14 +143,6 @@ void ADS1115pi::PressureMeasurement() {
       if (adcValue < 0) adcValue = 0;
       val = adcValue;
 
-      std::cout
-          << "readBuf[0]: 0x" << std::hex << std::uppercase << std::setw(2) << std::setfill('0')
-          << static_cast<unsigned int>(static_cast<uint8_t>(readBuf[0]))
-          << " readBuf[1]: 0x" << std::setw(2)
-          << static_cast<unsigned int>(static_cast<uint8_t>(readBuf[1]))
-          << std::dec << std::nouppercase << std::setfill(' ')
-          << std::endl;
-
       ///2026-12-21-gr:
       // aus dem Digit Wert die spannung berechnen.
       // Warum habe ich 4,096 V gewählt?
@@ -153,8 +152,13 @@ void ADS1115pi::PressureMeasurement() {
 
       // Höhe/cm
       float fCcurrent = fUinVolt / SHUNT;                  // URI
-      float fHeight = (fCcurrent - 0.004f) / 0.016f * SENSOR_MAX_CM;
-      fHeight = fmaxf(0.0f, fminf(fHeight, ZISTERNE_MAX_CM));
+      //float fHeight = (fCcurrent - 0.004f) / 0.016f * SENSOR_MAX_CM;
+      //fHeight = fmaxf(0.0f, fminf(fHeight, ZISTERNE_MAX_CM));
+
+      // Lineare Kalibrierung
+      float fHeight =  HEIGHT_POINT_1 + (static_cast<float>(val) - ADC_POINT_1) * (HEIGHT_POINT_2 - HEIGHT_POINT_1) / (ADC_POINT_2 - ADC_POINT_1);
+      // Auf Zisternenhoehe begrenzen
+      fHeight = std::clamp(fHeight, 0.0f, ZISTERNE_MAX_CM);
 
       //std::cout << "Height: " << fHeight << "\n";
       std::cout
