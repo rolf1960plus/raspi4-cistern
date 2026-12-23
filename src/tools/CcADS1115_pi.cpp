@@ -174,7 +174,7 @@ void ADS1115pi::PressureMeasurement() {
       // Berechnung des Fülstands
       m_iCisternFillLevelInLit = 3.14159265f * fRradius * fRradius * fHeight / 1000.0f;
       // Volumen in Map speichern 
-      //saveVolumeInLit(m_iCisternFillLevelInLit);
+      saveVolumeInLit(m_iCisternFillLevelInLit);
 
       if (m_oiPressureDist.size() == 10) {
         m_oiPressureDist.pop_front(); // Entferne den ältesten Wert
@@ -205,8 +205,7 @@ uint16_t ADS1115pi::GetContentInLit(void) {
 
   uint16_t iSumm = std::accumulate(m_oiPressureDist.begin(), m_oiPressureDist.end(), 0.0);
   if(iSumm > 0 & m_oiPressureDist.size() > 0)
-    //return (iSumm / m_oiPressureDist.size());
-    return(m_iCisternFillLevelInLit);
+    return (iSumm / m_oiPressureDist.size());
   else
     return (1);
 
